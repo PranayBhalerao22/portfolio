@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Admin User</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .container {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    h1 { color: #60a5fa; margin-top: 0; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .message {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+    }
+    .success { background: #065f46; border: 1px solid #10b981; }
+    .error { background: #7f1d1d; border: 1px solid #ef4444; }
+    .info {
+      background: #1e40af;
+      border: 1px solid #3b82f6;
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Create Admin User</h1>
+    <div class="info">
+      <p><strong>Email:</strong> <code>pranaybhalerao000@gmail.com</code></p>
+      <p><strong>Password:</strong> <code>Pranay000</code></p>
+    </div>
+    <p>Click the button below to create the admin account for your portfolio.</p>
+    <button id="createBtn" onclick="createAdmin()">Create Admin Account</button>
+    <div id="message"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabaseUrl = 'https://iqfjlonawjqcwzqvpeuo.supabase.co';
+    const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlxZmpsb25hd2pxY3d6cXZwZXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzODYzMjcsImV4cCI6MjA4MDk2MjMyN30.WTYXGtkOI6rZ2gzYqSMAhlDVQ115r41sfy5mgnnj_sg';
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+    window.createAdmin = async function() {
+      const btn = document.getElementById('createBtn');
+      const messageDiv = document.getElementById('message');
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      messageDiv.innerHTML = '';
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: 'pranaybhalerao000@gmail.com',
+          password: 'Pranay000',
+        });
+
+        if (error) throw error;
+
+        messageDiv.innerHTML = `
+          <div class="message success">
+            <strong>Success!</strong> Admin account created successfully.<br>
+            You can now close this page and log in to your portfolio.
+          </div>
+        `;
+        btn.textContent = 'Account Created';
+      } catch (error) {
+        console.error('Error:', error);
+        messageDiv.innerHTML = `
+          <div class="message error">
+            <strong>Error:</strong> ${error.message}<br>
+            ${error.message.includes('already registered') ? 'The admin account already exists. You can proceed to log in.' : 'Please try again.'}
+          </div>
+        `;
+        btn.disabled = false;
+        btn.textContent = 'Retry';
+      }
+    };
+  </script>
+</body>
+</html>
